@@ -174,7 +174,7 @@ pub fn process(
             err::Error::Internal("Could not create image, wrong buffer length".to_string())
         })?;
 
-    let mut img: Image = image::DynamicImage::ImageLuma8(img).into_rgba(); // convert to RGBA
+    let mut img: Image = image::DynamicImage::ImageLuma8(img).into_rgba8(); // convert to RGBA
 
     if let Some(color_settings) = &color {
         processing::false_color(&mut img, color_settings);
@@ -187,13 +187,13 @@ pub fn process(
     // --------------------
 
     if let Some(orbit_settings) = orbit.clone() {
-        let tle = match orbit_settings.custom_tle {
-            Some(t) => t,
-            None => misc::get_current_tle()?,
-        };
-
         if let Some(map_settings) = orbit_settings.draw_map {
             context.status(0.5, "Drawing map".to_string());
+
+            let tle = match orbit_settings.custom_tle {
+                Some(t) => t,
+                None => misc::get_current_tle()?,
+            };
 
             map::draw_map(
                 &mut img,
