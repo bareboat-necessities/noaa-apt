@@ -171,11 +171,28 @@ Build with `--release`, Rust does some optimizations and it works faster.
 
 - `sudo apt install libgtk-3-dev libssl-dev`.
 
+If building with GUI:
+
+- `sudo apt install libgtk-3-dev`
+
 - `cargo build --release`.
 
-Run with:
+If building without GUI:
+
+- `cargo build --release --no-default-features`.
+
+It is important to be located in the root folder of this repository. Run with:
 
     ./target/release/noaa-apt
+
+If you are moving the executable somewhere, it is important to move along the
+`res/` folder, because it is needed in the working directory during runtime. For
+example:
+
+    mkdir ~/Desktop/noaa-apt/
+    cp ./target/release/noaa-apt ~/Desktop/noaa-apt/
+    cp -r ./res ~/Desktop/noaa-apt/
+    cp ./build/run-noaa-apt.sh ~/Desktop/noaa-apt/
 
 ### GNU/Linux portable
 
@@ -235,10 +252,21 @@ The only method I know is by using Homebrew. This is a summary of
       export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig/
       cargo build --release
 
+There has been also a [succesful installation by installing first in OSX
+Catalina and then copying the folder to OSX
+Sierra](https://github.com/martinber/noaa-apt/issues/38). Apparently it is
+necessary to have Homebrew and have the packages updated, including `gtk+3`,
+`adwait-icon-theme`, `openssl` and `harfbuzz`.
+
 Run with:
 
     ./target/release/noaa-apt
 
+### Android with Termux
+
+You will need a good device and quite a lot of patience. The instructions to
+compile are the same as in GNU/Linux. It may be necesary to set the
+`OPENSSL_DIR` variable to point to the correct path.
 
 ### Windows portable
 
@@ -328,7 +356,7 @@ I use Clippy too:
 - Write changelog on `/debian/changelog`.
 
 - Edit the Downloads page on the website, point to the new packages that are
-    going to be uploaded.
+    going to be uploaded. Also change the version in the install command.
 
 - Build using Docker for:
 
@@ -427,6 +455,8 @@ If you want to disable this you can do it from the
 - Sylogista: Maintains an [AUR package](https://aur.archlinux.org/packages/noaa-apt/).
 
 - Tom Repetti: [Packaged](https://github.com/NixOS/nixpkgs/pull/96519) program for NixOS.
+
+- ButchOfBurdock: Instructions for compilation in Android + Termux.
 
 - Peter Vogel: For writing about noaa-apt on the web.
 

@@ -28,7 +28,7 @@ After downloading and installing, visit [the Usage page](./usage.html).
     an "Install" button. Otherwise open a terminal and install it by running:
 
     ```
-    sudo apt install ~/Downloads/noaa-apt_X.X.X-1_amd64.deb
+    sudo apt install ~/Downloads/noaa-apt_1.3.1-1_amd64.deb
     ```
 
 - Executable without GUI:
@@ -87,6 +87,10 @@ After downloading and installing, visit [the Usage page](./usage.html).
     [Nix Package](https://search.nixos.org/packages?query=noaa-apt&from=0&size=30&sort=relevance&channel=unstable),
     but I don't know how this works. If someone knows please write a guide.
 
+### Android+Termux
+
+- [Compile it yourself following these instructions](./development.html#compilation).
+
 ### Something else?
 
 - [Compile it yourself following these instructions](./development.html#compilation).
@@ -107,9 +111,9 @@ installed what you need (unless you have very old packages):
 My builds use a statically linked libssl, so you don't need libssl unless you
 compiled noaa-apt yourself.
 
-[amd64_deb]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt_1.3.0-1_amd64.deb
-[x86_64_windows_gnu_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt-1.3.0-x86_64-windows-gnu.zip
-[x86_64_linux_gnu_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt-1.3.0-x86_64-linux-gnu.zip
-[x86_64_linux_gnu_nogui_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt-1.3.0-x86_64-linux-gnu-nogui.zip
-[armv7_linux_gnueabihf_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt-1.3.0-armv7-linux-gnueabihf.zip
-[armv7_linux_gnueabihf_nogui_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.0/noaa-apt-1.3.0-armv7-linux-gnueabihf-nogui.zip
+[amd64_deb]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt_1.3.1-1_amd64.deb
+[x86_64_windows_gnu_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt-1.3.1-x86_64-windows-gnu.zip
+[x86_64_linux_gnu_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt-1.3.1-x86_64-linux-gnu.zip
+[x86_64_linux_gnu_nogui_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt-1.3.1-x86_64-linux-gnu-nogui.zip
+[armv7_linux_gnueabihf_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt-1.3.1-armv7-linux-gnueabihf.zip
+[armv7_linux_gnueabihf_nogui_zip]: https://github.com/martinber/noaa-apt/releases/download/v1.3.1/noaa-apt-1.3.1-armv7-linux-gnueabihf-nogui.zip
