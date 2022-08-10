@@ -5,9 +5,14 @@ orbs:
 executors:
   boot-linux:
     machine:
-      enabled: true
-      image: ubuntu-1604:202010-01
       resource_class: large
+      enabled: true
+      image: ubuntu-2004:202104-01
+  boot-linux-arm:
+    machine:
+      resource_class: arm.large
+      enabled: true
+      image: ubuntu-2004:202104-01
 commands:
   git-checkout:
     steps:
@@ -29,23 +34,23 @@ commands:
       - build-n-publish-debian
 jobs:
   build-debian-buster-arm64:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm64v8/debian:buster
       - CONTAINER_DISTRO=debian:buster
       - PKG_RELEASE=buster
       - PKG_DISTRO=debian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
   build-debian-buster-arm32:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm32v7/debian:buster
       - CONTAINER_DISTRO=debian:buster
       - PKG_RELEASE=buster
       - PKG_DISTRO=debian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
   build-debian-buster-amd64:
@@ -58,23 +63,23 @@ jobs:
     steps:
       - do-all
   build-debian-bullseye-arm64:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm64v8/debian:bullseye
       - CONTAINER_DISTRO=debian:bullseye
       - PKG_RELEASE=bullseye
       - PKG_DISTRO=debian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
   build-debian-bullseye-arm32:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm32v7/debian:bullseye
       - CONTAINER_DISTRO=debian:bullseye
       - PKG_RELEASE=bullseye
       - PKG_DISTRO=debian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
   build-debian-bullseye-amd64:
@@ -87,23 +92,23 @@ jobs:
     steps:
       - do-all
   build-raspbian-buster-arm32:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm32v7/debian:buster
       - CONTAINER_DISTRO=debian:buster
       - PKG_RELEASE=buster
       - PKG_DISTRO=raspbian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
   build-raspbian-buster-arm64:
-    executor: boot-linux
+    executor: boot-linux-arm
     environment:
       - DOCKER_IMAGE=arm64v8/debian:buster
       - CONTAINER_DISTRO=debian:buster
       - PKG_RELEASE=buster
       - PKG_DISTRO=raspbian
-      - EMU=on
+      - EMU=off
     steps:
       - do-all
 workflows:
@@ -115,6 +120,6 @@ workflows:
       - build-debian-bullseye-arm64
       - build-debian-bullseye-arm32
       - build-debian-bullseye-amd64
-      - build-raspbian-buster-arm64
+#      - build-raspbian-buster-arm64
 #      - build-raspbian-buster-arm32
 #      - build-debian-buster-arm32
