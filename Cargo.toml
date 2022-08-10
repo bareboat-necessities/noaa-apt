@@ -22,7 +22,7 @@ windows_console = [] # Show console on Microsoft Windows
 [dependencies]
 approx = "0.5.1"
 argparse = "0.2.2"
-chrono = "0.4.19"
+chrono = "0.4.20"
 directories = "4.0.1"
 filetime = "0.2.17"
 gcd = "2.1.0"
@@ -48,8 +48,8 @@ toml = "0.5.9"
 openssl = { version = "0.10.41", optional = true }
 
 gtk = { version = "0.15.5", optional = true }
-gdk = { version = "0.15.2", optional = true }
-gdk-pixbuf = { version = "0.15.4", optional = true }
+gdk = { version = "0.15.4", optional = true }
+gdk-pixbuf = { version = "0.15.11", optional = true }
 gio = { version = "0.15.12", optional = true }
 glib = { version = "0.15.12", optional = true }
 
