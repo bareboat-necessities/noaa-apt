@@ -32,7 +32,7 @@ docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install dpkg-dev de
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install jekyll
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install libgtk-3-dev libssl-dev
 docker exec --privileged -ti $DOCKER_CONTAINER_ID /bin/bash -xec \
-    "wget -qO - https://sh.rustup.rs | RUSTUP_HOME=/usr CARGO_HOME=/root/.cargo sh -s -- --no-modify-path -y"
+    "wget -qO - https://sh.rustup.rs | RUSTUP_HOME=/usr CARGO_HOME=/root/.cargo sh -s -- --no-modify-path -y; source /root/.cargo/env; rustup default stable"
 docker exec --privileged -ti $DOCKER_CONTAINER_ID /bin/bash -xec \
     "update-alternatives --set fakeroot /usr/bin/fakeroot-tcp; cd ci-source; source /root/.cargo/env; dpkg-buildpackage -b -d -uc -us -j4; mkdir dist; mv ../*.deb dist; chmod -R a+rw dist"
 
