@@ -22,7 +22,7 @@ windows_console = [] # Show console on Microsoft Windows
 [dependencies]
 approx = "0.5.1"
 argparse = "0.2.2"
-chrono = "0.4.20"
+chrono = "0.4.19"
 directories = "4.0.1"
 filetime = "0.2.17"
 gcd = "2.1.0"
