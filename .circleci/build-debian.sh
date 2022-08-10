@@ -29,12 +29,12 @@ DOCKER_CONTAINER_ID=$(docker ps --last 4 | grep $CONTAINER_DISTRO | awk '{print 
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get update
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install apt-transport-https wget curl gnupg2
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install dpkg-dev debhelper devscripts equivs pkg-config apt-utils fakeroot
-docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install cargo jekyll
+docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install jekyll
 docker exec --privileged -ti $DOCKER_CONTAINER_ID apt-get -y install libgtk-3-dev libssl-dev
 docker exec --privileged -ti $DOCKER_CONTAINER_ID /bin/bash -xec \
     "wget -qO - https://sh.rustup.rs | RUSTUP_HOME=/usr CARGO_HOME=/root/.cargo sh -s -- --no-modify-path -y"
 docker exec --privileged -ti $DOCKER_CONTAINER_ID /bin/bash -xec \
-    "update-alternatives --set fakeroot /usr/bin/fakeroot-tcp; cd ci-source; source /root/.cargo/env; dpkg-buildpackage -b -uc -us -j4; mkdir dist; mv ../*.deb dist; chmod -R a+rw dist"
+    "update-alternatives --set fakeroot /usr/bin/fakeroot-tcp; cd ci-source; source /root/.cargo/env; dpkg-buildpackage -b -d -uc -us -j4; mkdir dist; mv ../*.deb dist; chmod -R a+rw dist"
 
 find dist -name \*.\*$EXT
 
