@@ -48,7 +48,7 @@ toml = "0.5.9"
 openssl = { version = "0.10.41", optional = true }
 
 gtk = { version = "0.15.5", optional = true }
-gdk = { version = "0.15.4", optional = true }
+gdk = { version = "0.15.2", optional = true }
 gdk-pixbuf = { version = "0.15.4", optional = true }
 gio = { version = "0.15.12", optional = true }
 glib = { version = "0.15.12", optional = true }
