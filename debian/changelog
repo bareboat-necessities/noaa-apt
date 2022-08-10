@@ -7,7 +7,7 @@ noaa-apt (1.3.1-1) testing; urgency=medium
   * Improved version checks (thanks Arcadie Z.).
   * Updated dependencies and small fixes.
 
- -- Martin Bernardi <martin@mbernardi.com.ar>  Thu, 09 Nov 2021 17:46:12 +0200
+ -- Martin Bernardi <martin@mbernardi.com.ar>  Tue, 09 Nov 2021 17:46:12 +0200
 
 noaa-apt (1.3.0-1) testing; urgency=medium
 
