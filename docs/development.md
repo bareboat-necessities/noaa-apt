@@ -79,6 +79,12 @@ Notes:
 
 ## Things to do
 
+- Bugs:
+
+    - Decoded image preview is not removed when setting resample mode
+
+    - Image preview is bugged when resizing
+
 - Important:
 
     - Look for defaults for yaw and scales?. See if yaw problems are caused by
@@ -93,8 +99,6 @@ Notes:
     - Add latitude longitude grid.
 
 - Someday:
-
-    - Save choosen colors in configuration file.
 
     - Option to select a pre set path to save images (and notify DG4EK)
 
@@ -369,6 +373,8 @@ I use Clippy too:
 - Check required glibc version, should be less than the version shown on the
     Download page. Use `/build/check_glibc.sh`, e.g.:
     `./build/check_glibc.sh ./target/docker_builds/noaa-apt-?.?.?-x86_64-linux-gnu/noaa-apt`
+
+- Update downloads page with dependencies from `/debian/noaa-apt/DEBIAN/control`
 
 - Check archives, names should be:
 

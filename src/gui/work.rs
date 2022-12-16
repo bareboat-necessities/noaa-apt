@@ -43,7 +43,7 @@ pub fn decode() {
                         misc::update_image();
 
                         // Read start time from file and update widgets
-                        //
+
                         let input_filename: PathBuf = match widgets.dec_input_chooser.filename()
                         {
                             Some(path) => path,
@@ -198,6 +198,19 @@ pub fn decode() {
     });
 }
 
+
+/// Calls process() if auto update is enabled.
+///
+/// Meant to be executed each time a widget is changed in the Process tab.
+pub fn process_if_auto_update_enabled() {
+    borrow_widgets(|widgets| {
+        if widgets.p_auto_update_check.is_active() {
+            process();
+        }
+    });
+}
+
+
 /// Get values from widgets, process and update widgets.
 ///
 /// Starts another working thread.Sets buttons as not sensitive until the
@@ -303,10 +316,21 @@ pub fn process() {
         };
 
         let color = if widgets.p_false_color_check.is_active() {
+
+            let palette_filename: PathBuf = match widgets.p_palette_chooser.filename() {
+                Some(path) => path,
+                None => {
+                    callback(Err(err::Error::Internal("Select palette file".to_string())));
+                    return;
+                }
+            };
+
             Some(ColorSettings {
-                water_threshold: widgets.p_color_water_scale.value() as u8,
-                vegetation_threshold: widgets.p_color_vegetation_scale.value() as u8,
-                clouds_threshold: widgets.p_color_clouds_scale.value() as u8,
+                palette_filename,
+                ch_a_tune_start: widgets.p_channel_a_start_scale.value() as f32,
+                ch_a_tune_end: widgets.p_channel_a_end_scale.value() as f32,
+                ch_b_tune_start: widgets.p_channel_b_start_scale.value() as f32,
+                ch_b_tune_end: widgets.p_channel_b_end_scale.value() as f32,
             })
         } else {
             None
