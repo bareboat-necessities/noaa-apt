@@ -116,13 +116,13 @@ There are also two optional *tools*:
     timestamp from one file to another. Otherwise just select time, date and
     write the timestamp to your WAV recording.
 
-![GUI]({{ site.baseurl }}/images/gui_2.png)
+![GUI]({{ site.baseurl }}/images/gui.png)
 
 ### Terminal
 
 ```
 Usage:
-  noaa-apt [OPTIONS] [INPUT_FILENAME]
+  target/debug/noaa-apt [OPTIONS] [INPUT_FILENAME]
 
 Decode NOAA APT images from WAV files. Run without arguments to launch the GUI
 
@@ -160,9 +160,15 @@ Optional arguments:
                         "auto", "yes", "no" (default). If using "auto", the
                         program uses orbit calculations and reception time to
                         determine if the pass was South to North.
-  -F,--false-color      Attempt to produce a colored image, from the grayscale
-                        channel and IR values. Experimental. Works best with
-                        "--contrast telemetry".
+  -F,--false-color      Attempt to produce a colored image. Use with
+                        "--contrast 98_percent" or "--contrast telemetry". Also
+                        see the option "--palette".
+  -P,--palette PALETTE  Palette to use when generating false color image.
+                        Should be a PNG with a size of 256x256 pixels. It will
+                        map channel brightness to a pixel color, X axis
+                        represents channel A brightness and Y axis is channel B
+                        brigtness. Built-in palettes are available in the
+                        folder "res/palettes/".
   -t,--start-time START_TIME
                         Provide recording start time, used for orbit
                         calculations. Use RFC 3339 format which includes date,
@@ -232,9 +238,37 @@ the image or not.
 ### False color
 
 The image is colorized according to the brightness of the pixels in the image.
-Generally this does not produce good results because water is confused with
-land, clouds are confused with vegetation, etc. In the GUI there are available
-three sliders that should be moved until the image looks acceptable.
+Generally this does not produce very good results because water can be confused
+with land, clouds can be confused with vegetation, etc.
+
+When using the GUI, some sliders will be available to tune the values used when
+computing the false colors. And this can help to get better results in
+problematic images.
+
+There are several color palettes available:
+
+- `noaa-apt-daylight.png`: Will try to do a guess of colorizing water, land and
+    ground. When the program is not sure of which color to use, it will
+    use some color in-between, trying to make the result pleasant to the eye.
+    Designed for images transmitted at daylight (channels 2 and 4)
+
+- `noaa-apt-daylight-thresholds.png`: The same as before but in this case it
+    will always colorize with a very well defined color, but it will be very
+    evident when the program confuses water with ground.
+
+- `aptdec-HRPT-falsecolor.png`: It was taken from [aptdec], and is also designed
+    for daylight images. A more technical explanation is
+    [available here](https://github.com/Xerbo/aptdec/issues/21).
+
+- `noaa-apt-night.png`: It is designed to be used when the satellite sends
+    infrared images at night (channels 3A and 4). It will colorize the image in
+    a way that highlights differences between channels, trying to make very
+    visible everything captured in the image. The colors have no physical
+    meaning, I chose them to make the image beautiful.
+
+- Also there are several palettes taken from [WXtoImg]. Honestly I don't like
+    and I don't understand them. Some seem to be also designed to just put nice
+    colors without a precise meaning.
 
 ### Satellite prediction
 
@@ -446,3 +480,4 @@ problem with my decoder.
 
 [atp-dec/apt-dec]: https://github.com/csete/aptdec
 [WXtoImg]: http://wxtoimg.com/
+[aptdec]: https://github.com/Xerbo/aptdec

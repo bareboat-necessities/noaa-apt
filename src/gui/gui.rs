@@ -60,17 +60,12 @@ pub fn main(check_updates: bool, settings: config::Settings) {
 
 /// Create window
 fn create_window(check_updates: bool, settings: config::Settings, application: &gtk::Application) {
+
+    gtk::Window::set_default_icon_name("ar.com.mbernardi.noaa-apt");
     let window = gtk::ApplicationWindow::new(application);
 
     window.set_title("noaa-apt");
-    window.set_default_size(450, -1);
-
-    // Set WM_CLASS property. Without it, on KDE the taskbar icon is correct,
-    // but for some reason the window has a stock X11 icon on the top-left
-    // corner. When I set WM_CLASS the window gets the correct icon.
-    // GTK docs say that this option is deprecated?
-    // https://gtk-rs.org/docs/gtk/trait.GtkWindowExt.html#tymethod.set_wmclass
-    window.set_wmclass("noaa-apt", "noaa-apt");
+    window.set_default_size(1000, -1);
 
     // Load widgets from glade file and create some others
 
@@ -219,37 +214,18 @@ fn init_widgets(widgets: &Widgets) {
         });
     });
 
-    // Set default false color values
+    // Set default false color palette
 
-    let (water_threshold, vegetation_threshold, clouds_threshold) = borrow_state(|state| {
-        (
-            state.settings.default_color_water_threshold,
-            state.settings.default_color_vegetation_threshold,
-            state.settings.default_color_clouds_threshold,
-        )
+    borrow_state(|state| {
+        widgets.p_palette_chooser.set_filename(&state.settings.default_palette_filename);
     });
 
-    widgets
-        .p_color_water_scale
-        .set_value(water_threshold as f64);
-    widgets
-        .p_color_vegetation_scale
-        .set_value(vegetation_threshold as f64);
-    widgets
-        .p_color_clouds_scale
-        .set_value(clouds_threshold as f64);
+    // Set markers in false color sliders
 
-    widgets
-        .p_color_water_scale
-        .add_mark(water_threshold as f64, gtk::PositionType::Top, None);
-    widgets.p_color_vegetation_scale.add_mark(
-        vegetation_threshold as f64,
-        gtk::PositionType::Top,
-        None,
-    );
-    widgets
-        .p_color_clouds_scale
-        .add_mark(clouds_threshold as f64, gtk::PositionType::Top, None);
+    widgets.p_channel_a_start_scale.add_mark(0.0, gtk::PositionType::Top, None);
+    widgets.p_channel_a_end_scale.add_mark(0.0, gtk::PositionType::Top, None);
+    widgets.p_channel_b_start_scale.add_mark(0.0, gtk::PositionType::Top, None);
+    widgets.p_channel_b_end_scale.add_mark(0.0, gtk::PositionType::Top, None);
 
     // Set default map lines colors
 
@@ -379,6 +355,58 @@ fn init_widgets(widgets: &Widgets) {
     widgets
         .ts_write_button
         .connect_clicked(|_| work::write_timestamp());
+
+    // Connect all widgets to process if the auto-update flag is set
+
+    widgets.p_contrast_combo
+        .connect_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_rotate_combo
+        .connect_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_false_color_check
+        .connect_toggled(|_| work::process_if_auto_update_enabled());
+    widgets.p_channel_a_start_scale
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_channel_a_end_scale
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_channel_b_start_scale
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_channel_b_end_scale
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_palette_chooser
+        .connect_file_set(|_| work::process_if_auto_update_enabled());
+    widgets.p_satellite_combo
+        .connect_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_custom_tle_check
+        .connect_toggled(|_| work::process_if_auto_update_enabled());
+    widgets.p_custom_tle_chooser
+        .connect_file_set(|_| work::process_if_auto_update_enabled());
+    widgets.p_ref_time_combo
+        .connect_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_hs_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_min_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_sec_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_overlay_check
+        .connect_toggled(|_| work::process_if_auto_update_enabled());
+    widgets.p_countries_color
+        .connect_color_set(|_| work::process_if_auto_update_enabled());
+    widgets.p_states_color
+        .connect_color_set(|_| work::process_if_auto_update_enabled());
+    widgets.p_lakes_color
+        .connect_color_set(|_| work::process_if_auto_update_enabled());
+    widgets.p_yaw_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_vscale_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+    widgets.p_hscale_spinner
+        .connect_value_changed(|_| work::process_if_auto_update_enabled());
+
+    widgets.p_calendar
+        .connect_day_selected(|_| work::process_if_auto_update_enabled());
+    widgets.p_calendar
+        .connect_month_changed(|_| work::process_if_auto_update_enabled());
 }
 
 /// Show widgets as ready for decoding/processing/saving
@@ -494,7 +522,7 @@ fn build_system_menu(widgets: &Widgets) {
     let w = widgets.window.clone();
     guide.connect_activate(move |_, _| {
         misc::open_in_browser(&w, "https://noaa-apt.mbernardi.com.ar/guide.html")
-            .expect("Failed to open usage webpage");
+            .expect("Failed to open guide webpage");
     });
     widgets.application.add_action(&guide);
 
@@ -544,6 +572,7 @@ fn build_system_menu(widgets: &Widgets) {
         dialog.set_website(Some("https://noaa-apt.mbernardi.com.ar/"));
         dialog.set_license_type(gtk::License::Gpl30);
         dialog.set_title("About noaa-apt");
+        dialog.set_logo_icon_name(Some("ar.com.mbernardi.noaa-apt"));
         // dialog.set_transient_for(Some(&window)); // Not working?
 
         // Override links on Windows, by default GTK uses `show_uri_on_window`, see
