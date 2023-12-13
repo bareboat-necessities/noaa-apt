@@ -1,4 +1,4 @@
-noaa-apt (1.4.0-1) testing; urgency=medium
+noaa-apt (1.4.0-2) testing; urgency=medium
 
   * New false color method based on palettes.
   * Added support to obtain timestamps from SDR++ filenames.
