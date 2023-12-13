@@ -40,6 +40,8 @@ jobs:
       - PKG_DISTRO=debian
       - PKG_ARCH=arm64
       - EMU=off
+    steps:
+      - do-all
   build-debian-bookworm-arm32:
     executor: boot-linux-arm
     environment:
