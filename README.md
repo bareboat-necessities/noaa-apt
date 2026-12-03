@@ -9,6 +9,16 @@ Pull requests welcome, see [things to do on the development page](https://noaa-a
 
 [Visit the website](http://noaa-apt.mbernardi.com.ar/).
 
+## Debian packages
+
+[GitHub Releases](https://github.com/bareboat-necessities/noaa-apt/releases)
+provides `noaa-apt` packages for Debian Bookworm and Trixie on amd64, arm64,
+and armhf. Each suite also has a `noaa-apt-src` package containing the Debian
+source files under `/usr/src/noaa-apt/`.
+
+After configuring the [EmbarcOS APT repository](https://github.com/EmbarcOS/embarcos-repo-deb/blob/main/docs/debian-apt-setup.md)
+for your Debian release, install the decoder with `sudo apt install noaa-apt`.
+
 ## About docker
 
 Those docker images you are seeing are the environments I use to build
