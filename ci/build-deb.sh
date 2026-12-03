@@ -11,8 +11,8 @@ export DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:+$DEB_BUILD_OPTIONS }noautodbgsym"
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3}
 
 case "$suite" in
-    bookworm) revision=deb12u1 ;;
-    trixie) revision=deb13u1 ;;
+    bookworm) revision=deb12u1; rust_target_std=libstd-rust-web-dev ;;
+    trixie) revision=deb13u1; rust_target_std=libstd-rust-dev ;;
     *) echo "Unsupported Debian suite: $suite" >&2; exit 1 ;;
 esac
 case "$arch" in
@@ -22,8 +22,13 @@ esac
 . /etc/os-release
 test "$ID" = debian
 test "$VERSION_CODENAME" = "$suite"
-test "$(dpkg --print-architecture)" = "$arch"
 [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]]
+
+build_arch=$(dpkg --print-architecture)
+if [[ "$build_arch" != "$arch" ]]; then
+    test "$build_arch:$arch" = amd64:armhf
+    dpkg --add-architecture "$arch"
+fi
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -39,7 +44,19 @@ upstream_version=${base_version%-*}
 directory="noaa-apt-$upstream_version"
 mv "$work/source" "$work/$directory"
 cd "$work/$directory"
-apt-get build-dep -y --no-install-recommends .
+apt-get build-dep -y --no-install-recommends --host-architecture "$arch" .
+
+if [[ "$build_arch" != "$arch" ]]; then
+    apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf \
+        libc6-dev-armhf-cross "$rust_target_std:$arch"
+    export CARGO_BUILD_TARGET=armv7-unknown-linux-gnueabihf
+    export CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER=arm-linux-gnueabihf-gcc
+    export CC_armv7_unknown_linux_gnueabihf=arm-linux-gnueabihf-gcc
+    export PKG_CONFIG_ALLOW_CROSS=1
+    export PKG_CONFIG_LIBDIR_armv7_unknown_linux_gnueabihf=/usr/lib/arm-linux-gnueabihf/pkgconfig:/usr/share/pkgconfig
+    # The host's ARMv7 binfmt handler runs the cross-built Cargo test binary.
+    test -d "$(rustc --print target-libdir --target "$CARGO_BUILD_TARGET")"
+fi
 
 maintainer=$(dpkg-parsechangelog -S Maintainer)
 stamp=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y%m%d%H%M)
@@ -89,6 +106,6 @@ EOF
     install -m 0644 "${source_files[@]}" "$output/"
 fi
 
-dpkg-buildpackage --build=binary --no-sign
+dpkg-buildpackage --host-arch "$arch" --build=binary --no-sign
 stem="$work/noaa-apt_${version}_$arch"
 install -m 0644 "$stem.deb" "$stem.buildinfo" "$stem.changes" "$output/"

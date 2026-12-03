@@ -1,6 +1,7 @@
 #!/usr/bin/make -f
 
 CARGO_BINARY ?= cargo
+CARGO_RELEASE_DIR = target/$(if $(CARGO_BUILD_TARGET),$(CARGO_BUILD_TARGET)/)release
 export NOAA_APT_RES_DIR = /usr/share/noaa-apt
 
 %:
@@ -14,3 +15,6 @@ override_dh_auto_build:
 
 override_dh_auto_test:
 	$(CARGO_BINARY) test --locked --release
+
+override_dh_auto_install:
+	install -D -m 0755 "$(CARGO_RELEASE_DIR)/noaa-apt" debian/noaa-apt/usr/bin/noaa-apt

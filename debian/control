@@ -4,11 +4,11 @@ Section: hamradio
 Priority: optional
 Standards-Version: 4.3.0
 Build-Depends: debhelper-compat (= 13),
-               cargo (>= 1.85) | cargo-web (>= 1.85),
+               cargo:native (>= 1.85) | cargo-web:native (>= 1.85),
                ca-certificates,
                libgtk-3-dev,
                libssl-dev,
-               pkg-config
+               pkg-config:native
 Rules-Requires-Root: no
 Homepage: https://noaa-apt.mbernardi.com.ar
 Vcs-Browser: https://github.com/bareboat-necessities/noaa-apt

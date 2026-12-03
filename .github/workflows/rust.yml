@@ -20,14 +20,15 @@ jobs:
         include:
           - { suite: bookworm, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64 }
           - { suite: bookworm, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64 }
-          - { suite: bookworm, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7 }
+          - { suite: bookworm, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7, build_platform: linux/amd64 }
           - { suite: trixie, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64 }
           - { suite: trixie, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64 }
-          - { suite: trixie, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7 }
+          - { suite: trixie, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7, build_platform: linux/amd64 }
     env:
       SUITE: ${{ matrix.suite }}
       ARCH: ${{ matrix.arch }}
       PLATFORM: ${{ matrix.platform }}
+      BUILD_PLATFORM: ${{ matrix.build_platform || matrix.platform }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,7 +44,7 @@ jobs:
         run: |
           mkdir -p dist
           git archive HEAD > "$RUNNER_TEMP/noaa-apt-source.tar"
-          docker run --rm --platform "$PLATFORM" \
+          docker run --rm --platform "$BUILD_PLATFORM" \
             -v "$PWD/ci:/ci:ro" -v "$PWD/dist:/out" \
             -v "$RUNNER_TEMP/noaa-apt-source.tar:/source.tar:ro" "debian:$SUITE" \
             bash /ci/build-deb.sh "$SUITE" "$ARCH" "$(git show -s --format=%ct HEAD)" /source.tar /out
