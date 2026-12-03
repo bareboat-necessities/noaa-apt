@@ -1571,7 +1571,6 @@ checksum = "1ad4cc8da4ef723ed60bced201181d83791ad433213d8c24efffda1eec85d741"
 [[package]]
 name = "satellite"
 version = "0.1.0"
-source = "git+https://github.com/richinfante/satellite-rs?rev=1f95726#1f957264057882192e467e07df7fe10c5f29c008"
 dependencies = [
  "chrono",
 ]

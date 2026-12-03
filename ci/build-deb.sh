@@ -8,7 +8,6 @@ archive=${4:?source archive required}
 output=${5:?artifact directory required}
 export DEBIAN_FRONTEND=noninteractive
 export DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:+$DEB_BUILD_OPTIONS }noautodbgsym"
-export CARGO_NET_GIT_FETCH_WITH_CLI=true
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3}
 
 case "$suite" in
