@@ -11,8 +11,8 @@ export DEB_BUILD_OPTIONS="${DEB_BUILD_OPTIONS:+$DEB_BUILD_OPTIONS }noautodbgsym"
 export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-3}
 
 case "$suite" in
-    bookworm) revision=deb12u1; rust_target_std=libstd-rust-web-dev ;;
-    trixie) revision=deb13u1; rust_target_std=libstd-rust-dev ;;
+    bookworm) revision=deb12u1 ;;
+    trixie) revision=deb13u1 ;;
     *) echo "Unsupported Debian suite: $suite" >&2; exit 1 ;;
 esac
 case "$arch" in
@@ -47,8 +47,15 @@ cd "$work/$directory"
 apt-get build-dep -y --no-install-recommends --host-architecture "$arch" .
 
 if [[ "$build_arch" != "$arch" ]]; then
+    # Both Debian suites may select cargo-web. Use the standard library built
+    # with the exact native compiler selected by APT.
+    rust_target_std=libstd-rust-dev
+    if [[ $(dpkg-query -W -f='${db:Status-Status}' "libstd-rust-web-dev:$build_arch" 2>/dev/null || true) == installed ]]; then
+        rust_target_std=libstd-rust-web-dev
+    fi
+    rust_target_version=$(dpkg-query -W -f='${Version}' "$rust_target_std:$build_arch")
     apt-get install -y --no-install-recommends gcc-arm-linux-gnueabihf \
-        libc6-dev-armhf-cross "$rust_target_std:$arch"
+        libc6-dev-armhf-cross "$rust_target_std:$arch=$rust_target_version"
     export CARGO_BUILD_TARGET=armv7-unknown-linux-gnueabihf
     export CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER=arm-linux-gnueabihf-gcc
     export CC_armv7_unknown_linux_gnueabihf=arm-linux-gnueabihf-gcc
