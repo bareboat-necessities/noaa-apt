@@ -1,22 +1,109 @@
-name: Rust
+name: Debian packages
 
 on:
   push:
-    branches: [ master ]
+    tags: ['v*']
   pull_request:
-    branches: [ master ]
+  workflow_dispatch:
 
-env:
-  CARGO_TERM_COLOR: always
+permissions:
+  contents: read
 
 jobs:
-  build:
-
-    runs-on: ubuntu-latest
-
+  package:
+    name: Debian ${{ matrix.suite }} / ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { suite: bookworm, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64 }
+          - { suite: bookworm, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64 }
+          - { suite: bookworm, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7 }
+          - { suite: trixie, arch: amd64, runner: ubuntu-24.04, platform: linux/amd64 }
+          - { suite: trixie, arch: arm64, runner: ubuntu-24.04-arm, platform: linux/arm64 }
+          - { suite: trixie, arch: armhf, runner: ubuntu-24.04, platform: linux/arm/v7 }
+    env:
+      SUITE: ${{ matrix.suite }}
+      ARCH: ${{ matrix.arch }}
+      PLATFORM: ${{ matrix.platform }}
     steps:
-    - uses: actions/checkout@v2
-    - name: Build
-      run: cargo build --verbose
-    - name: Run tests
-      run: cargo test --verbose
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Enable ARMv7 emulation
+        if: matrix.arch == 'armhf'
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+        with:
+          platforms: arm
+
+      - name: Build packages from the source commit
+        run: |
+          mkdir -p dist
+          git archive HEAD > "$RUNNER_TEMP/noaa-apt-source.tar"
+          docker run --rm --platform "$PLATFORM" \
+            -v "$PWD/ci:/ci:ro" -v "$PWD/dist:/out" \
+            -v "$RUNNER_TEMP/noaa-apt-source.tar:/source.tar:ro" "debian:$SUITE" \
+            bash /ci/build-deb.sh "$SUITE" "$ARCH" "$(git show -s --format=%ct HEAD)" /source.tar /out
+
+      - name: Install and test in a clean Debian container
+        run: |
+          docker run --rm --platform "$PLATFORM" \
+            -v "$PWD/ci:/ci:ro" -v "$PWD/dist:/out:ro" \
+            -v "$PWD/test:/fixtures:ro" "debian:$SUITE" \
+            bash /ci/test-deb.sh "$SUITE" "$ARCH" /out /fixtures
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: packages-${{ matrix.suite }}-${{ matrix.arch }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+
+  stage:
+    name: Verify the complete Debian release
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: artifacts
+          pattern: packages-*
+      - name: Stage the checksummed release assets
+        run: python3 ci/debian_release.py stage artifacts staged-release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: debian-release
+          path: staged-release/
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    name: Publish tagged Debian packages
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: stage
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: debian-release-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: debian-release
+          path: staged-release
+      - name: Publish the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 ci/debian_release.py publish staged-release

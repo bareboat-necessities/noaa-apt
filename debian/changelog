@@ -1,3 +1,11 @@
+noaa-apt (1.4.1-3) unstable; urgency=medium
+
+  * Build and test timestamped Debian packages for Bookworm and Trixie.
+  * Use Debian's OpenSSL library and install resources for use from any directory.
+  * Publish extractable Debian source companions alongside the binaries.
+
+ -- Bareboat Necessities <8263013+mgrouch@users.noreply.github.com>  Thu, 03 Dec 2026 17:53:00 +0000
+
 noaa-apt (1.4.1-2) testing; urgency=medium
 
   * Add a more descriptive error message when loading files with incorrect

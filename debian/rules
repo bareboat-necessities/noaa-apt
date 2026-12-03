@@ -1,18 +1,16 @@
 #!/usr/bin/make -f
 
-# Binaries to use
 CARGO_BINARY ?= cargo
-CLEAN_TARGET ?= 0
+export NOAA_APT_RES_DIR = /usr/share/noaa-apt
 
 %:
 	dh $@
 
 override_dh_auto_clean:
-	# $(CARGO_BINARY) clean
-	rm -r docs/_site || true
-	rm -r test/results || true
-	rm -r *.wav || true
-	rm -r *.png || true
+	rm -rf docs/_site test/results
 
 override_dh_auto_build:
-	$(CARGO_BINARY) build --release --verbose --features static_ssl
+	$(CARGO_BINARY) build --locked --release
+
+override_dh_auto_test:
+	$(CARGO_BINARY) test --locked --release
